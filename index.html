@@ -3,87 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NCN Optical Engine Skeleton</title>
+<title>NCN Optical Engine — Static Integration</title>
 <style>
-html,body{margin:0;background:#000;color:#ddd;overflow:hidden;font-family:system-ui}
-canvas{position:absolute;inset:0}
-#ui{position:absolute;inset:0;pointer-events:none}
-.card{
- position:absolute;left:50%;width:320px;margin-left:-160px;
- background:rgba(10,10,10,.75);border:1px solid #922;color:#eee;
- padding:12px;border-radius:8px;pointer-events:auto;
-}
-h2{margin:0 0 .3em;color:#fff;font-size:20px}
-.meta{color:#f77;font-size:12px}
+:root{color-scheme:dark;--red:#df2939;--hot:#ff5a5f;--dim:#55131a;--panel:rgba(7,4,5,.86)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#020102;color:#eee;font-family:Inter,ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit}canvas,.scene,.story-plane{position:fixed;inset:0}.scene{isolation:isolate}.chamber-bg{z-index:0}.story-plane{z-index:2;pointer-events:none}.chamber-fg{z-index:4;pointer-events:none}.story-plane[data-plane="1"]{z-index:3}.story-plane[data-plane="2"]{z-index:2}.story-plane[data-plane="3"]{z-index:2}.story-plane[data-plane="4"]{z-index:1}
+.story-shell{position:absolute;width:min(680px,70vw);left:50%;top:50%;transform:translate(-50%,-50%);padding:26px 30px 28px;background:rgba(7,3,4,.86)}
+.story-shell>*{margin:0}.frame-shell{height:285px;background:rgba(6,3,4,.72);border:1px solid rgba(255,68,77,.58);box-shadow:0 0 24px rgba(255,20,35,.13),inset 0 0 35px rgba(80,0,7,.22)}
+.frame-shell::before,.frame-shell::after{content:"";position:absolute;width:34px;height:34px;border-color:#ff454f}.frame-shell::before{left:-1px;top:-1px;border-left:3px solid;border-top:3px solid}.frame-shell::after{right:-1px;bottom:-1px;border-right:3px solid;border-bottom:3px solid}
+.priority-shell{height:285px;background:transparent}.priority-rail{position:absolute;left:0;top:0;bottom:0;width:6px;background:#b84dff;box-shadow:0 0 14px #b84dff}
+.content-shell{height:285px;background:transparent}.eyebrow,.tags{font:600 11px/1.4 ui-monospace,SFMono-Regular,monospace;letter-spacing:.14em;text-transform:uppercase;color:#ff737a}.eyebrow{padding-left:1px}.headline{margin-top:24px!important;max-width:590px;font:750 clamp(28px,4.6vw,52px)/.98 ui-sans-serif,system-ui;color:#fff;text-wrap:balance;text-shadow:0 0 18px rgba(255,255,255,.12)}.tags{position:absolute;left:30px;bottom:25px;color:#c85f66}.body-copy{position:absolute;right:30px;bottom:22px;width:43%;font-size:13px;line-height:1.45;color:#a99}
+.legend{position:fixed;left:20px;top:20px;z-index:8;font:11px/1.5 ui-monospace,monospace;color:#a86;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}.legend strong{display:block;color:#ff555e;font-size:13px}.controls{position:fixed;z-index:9;right:16px;top:16px;width:min(292px,calc(100vw - 32px));padding:14px;background:var(--panel);border:1px solid #5e2026;box-shadow:0 12px 45px rgba(0,0,0,.55);backdrop-filter:blur(12px)}.controls h1{margin:0 0 12px;font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:#ff5e66}.control{display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;margin:9px 0;font-size:11px;color:#c8a3a5}.control output{text-align:right;color:#ff6b72;font-family:ui-monospace,monospace}.control input[type=range]{width:100%;accent-color:#db303a}.switches{display:flex;gap:12px;margin-top:12px;font-size:11px;color:#c8a3a5}.switches label{display:flex;gap:6px;align-items:center}.note{margin-top:12px;padding-top:10px;border-top:1px solid #381419;font-size:10px;line-height:1.45;color:#866}
+@media(max-width:720px){.controls{top:auto;bottom:10px}.story-shell{width:82vw;padding:20px}.headline{font-size:30px}.body-copy{display:none}.tags{left:20px}.legend{top:12px;left:12px}}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div id="ui">
-<div class="card" style="top:22%">
-<div class="meta">ALERT • CITY CORE</div>
-<h2>Optical Engine Prototype</h2>
-<p>This DOM card sits inside the projected chamber.</p>
+<div class="scene">
+  <canvas id="background" class="chamber-bg"></canvas>
+  <div class="story-plane" data-plane="4"><article class="story-shell frame-shell" aria-hidden="true"></article></div>
+  <div class="story-plane" data-plane="3"><article class="story-shell priority-shell" aria-hidden="true"><i class="priority-rail"></i></article></div>
+  <div class="story-plane" data-plane="2"><article class="story-shell content-shell"><p class="eyebrow">19:42 · Warning · City Core · Scanner Traffic</p><p class="tags">Infrastructure / Corpo Plaza / Live</p><p class="body-copy">Four DOM layers occupy one article footprint. Each is clipped by a different projected chamber opening.</p></article></div>
+  <div class="story-plane" data-plane="1"><article class="story-shell content-shell"><h2 class="headline">Transit spine locked down after relay failure</h2></article></div>
+  <canvas id="foreground" class="chamber-fg"></canvas>
 </div>
-<div class="card" style="top:58%">
-<div class="meta">BULLETIN • INDUSTRIAL</div>
-<h2>Scene Graph Demo</h2>
-<p>Particles and scan wave are rendered independently.</p>
-</div>
-</div>
+<div class="legend"><strong>NCN Optical Engine</strong>Static article-plane integration</div>
+<aside class="controls">
+  <h1>Geometry controls</h1>
+  <label class="control"><span>Focal length</span><input id="focal" type="range" min="0.45" max="1.35" step="0.01" value="0.82"><output></output></label>
+  <label class="control"><span>Near depth</span><input id="near" type="range" min="1.5" max="4" step="0.05" value="2.45"><output></output></label>
+  <label class="control"><span>Room depth</span><input id="depth" type="range" min="4" max="12" step="0.1" value="7.5"><output></output></label>
+  <label class="control"><span>Plane spacing</span><input id="spacing" type="range" min="0.06" max="0.5" step="0.01" value="0.19"><output></output></label>
+  <label class="control"><span>Chamber width</span><input id="width" type="range" min="1.5" max="3.8" step="0.05" value="2.7"><output></output></label>
+  <div class="switches"><label><input id="clip" type="checkbox" checked> clip DOM</label><label><input id="front" type="checkbox" checked> front lattice</label></div>
+  <div class="note">Nothing moves automatically. The purpose is to test whether the chamber, lattice and ordinary HTML can share one projection model.</div>
+</aside>
 <script>
-const c=document.getElementById("bg"),ctx=c.getContext("2d");
-let W,H,f=700;
-const room={N:2,F:12,X:2,Y:3};
-const particles=[...Array(120)].map(()=>({
- x:(Math.random()*2-1)*room.X,
- y:(Math.random()*2-1)*room.Y,
- z:room.N+Math.random()*(room.F-room.N),
- v:0.01+Math.random()*0.02
-}));
-function resize(){W=c.width=innerWidth;H=c.height=innerHeight;f=Math.min(W,H)*0.8;}
-addEventListener("resize",resize);resize();
-function p(x,y,z){
- return {x:W/2+x*f/z,y:H/2-y*f/z};
-}
-function line(a,b,col,w=1){
- const A=p(...a),B=p(...b);
- ctx.strokeStyle=col;ctx.lineWidth=w;
- ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
-}
-function drawGrid(scan){
- for(let z=room.N;z<=room.F;z+=1){
-   const glow=Math.max(0,1-Math.abs(z-scan));
-   const col=`rgba(${80+175*glow},30,30,${0.18+0.6*glow})`;
-   line([-room.X,-room.Y,z],[room.X,-room.Y,z],col);
-   line([-room.X, room.Y,z],[room.X, room.Y,z],col);
-   line([-room.X,-room.Y,z],[-room.X,room.Y,z],col);
-   line([ room.X,-room.Y,z],[ room.X,room.Y,z],col);
- }
- for(let x=-room.X;x<=room.X;x+=0.5){
-   line([x,-room.Y,room.N],[x,-room.Y,room.F],"rgba(180,40,40,.3)");
-   line([x, room.Y,room.N],[x, room.Y,room.F],"rgba(180,40,40,.3)");
- }
- for(let y=-room.Y;y<=room.Y;y+=0.5){
-   line([-room.X,y,room.N],[-room.X,y,room.F],"rgba(180,40,40,.3)");
-   line([ room.X,y,room.N],[ room.X,y,room.F],"rgba(180,40,40,.3)");
- }
-}
-function tick(t){
- ctx.clearRect(0,0,W,H);
- const scan=room.N+((t*0.001)%1)*(room.F-room.N);
- drawGrid(scan);
- particles.forEach(pt=>{
-   pt.z-=pt.v;
-   if(pt.z<room.N){pt.z=room.F;pt.x=(Math.random()*2-1)*room.X;pt.y=(Math.random()*2-1)*room.Y;}
-   const s=p(pt.x,pt.y,pt.z);
-   const r=3/pt.z;
-   ctx.fillStyle="rgba(255,120,120,.8)";
-   ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();
- });
- requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
+(() => {
+  const bg=document.querySelector('#background'),fg=document.querySelector('#foreground');
+  const b=bg.getContext('2d'),g=fg.getContext('2d');
+  const inputs=[...document.querySelectorAll('input[type=range]')];
+  const state={focal:.82,near:2.45,depth:7.5,spacing:.19,width:2.7,height:1.72,clip:true,front:true};
+  let W=0,H=0,DPR=1;
+  const planeEls=[...document.querySelectorAll('.story-plane')];
+  const read=()=>{for(const el of inputs){state[el.id]=+el.value;el.nextElementSibling.value=(+el.value).toFixed(2)}state.clip=clip.checked;state.front=front.checked;draw()};
+  const resize=()=>{DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const c of [bg,fg]){c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';c.getContext('2d').setTransform(DPR,0,0,DPR,0,0)}draw()};
+  const project=(x,y,z)=>{const f=Math.min(W,H)*state.focal;return{x:W/2+x*f/z,y:H/2-y*f/z}};
+  const opening=z=>{const a=project(-state.width,-state.height,z),c=project(state.width,state.height,z);return{left:a.x,right:c.x,top:c.y,bottom:a.y}};
+  const line=(ctx,a,c,alpha=.4,width=1)=>{const A=project(...a),C=project(...c);ctx.strokeStyle=`rgba(214,39,51,${alpha})`;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(C.x,C.y);ctx.stroke()};
+  const rect=(ctx,z,alpha,width=1)=>{line(ctx,[-state.width,-state.height,z],[state.width,-state.height,z],alpha,width);line(ctx,[state.width,-state.height,z],[state.width,state.height,z],alpha,width);line(ctx,[state.width,state.height,z],[-state.width,state.height,z],alpha,width);line(ctx,[-state.width,state.height,z],[-state.width,-state.height,z],alpha,width)};
+  function grid(ctx,z0,z1,front=false){
+    const step=.5;
+    for(let z=Math.ceil(z0/step)*step;z<=z1+.001;z+=step)rect(ctx,z,front?.48:.2,z===state.near?1.5:1);
+    for(let x=-state.width;x<=state.width+.001;x+=step){line(ctx,[x,-state.height,z0],[x,-state.height,z1],front?.45:.23);line(ctx,[x,state.height,z0],[x,state.height,z1],front?.45:.23)}
+    for(let y=-state.height;y<=state.height+.001;y+=step){line(ctx,[-state.width,y,z0],[-state.width,y,z1],front?.45:.23);line(ctx,[state.width,y,z0],[state.width,y,z1],front?.45:.23)}
+  }
+  function clipPlanes(){
+    planeEls.forEach(el=>{
+      const n=+el.dataset.plane;const z=state.near+(n-1)*state.spacing;const o=opening(z);
+      const inset=`${Math.max(0,o.top)}px ${Math.max(0,W-o.right)}px ${Math.max(0,H-o.bottom)}px ${Math.max(0,o.left)}px`;
+      el.style.clipPath=state.clip?`inset(${inset})`:'none';
+      el.style.setProperty('--plane-z',z);
+    });
+  }
+  function draw(){if(!W)return;b.clearRect(0,0,W,H);g.clearRect(0,0,W,H);const far=state.near+state.depth;grid(b,state.near+state.spacing*2.5,far,false);rect(b,far,.62,1.4);clipPlanes();if(state.front)grid(g,state.near,state.near+state.spacing*2.45,true)}
+  for(const el of [...inputs,clip,front])el.addEventListener('input',read);
+  addEventListener('resize',resize,{passive:true});resize();read();
+})();
 </script>
 </body>
 </html>
