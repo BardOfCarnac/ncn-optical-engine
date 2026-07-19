@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCN Optical Engine Skeleton</title>
+<style>
+html,body{margin:0;background:#000;color:#ddd;overflow:hidden;font-family:system-ui}
+canvas{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+.card{
+ position:absolute;left:50%;width:320px;margin-left:-160px;
+ background:rgba(10,10,10,.75);border:1px solid #922;color:#eee;
+ padding:12px;border-radius:8px;pointer-events:auto;
+}
+h2{margin:0 0 .3em;color:#fff;font-size:20px}
+.meta{color:#f77;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="ui">
+<div class="card" style="top:22%">
+<div class="meta">ALERT • CITY CORE</div>
+<h2>Optical Engine Prototype</h2>
+<p>This DOM card sits inside the projected chamber.</p>
+</div>
+<div class="card" style="top:58%">
+<div class="meta">BULLETIN • INDUSTRIAL</div>
+<h2>Scene Graph Demo</h2>
+<p>Particles and scan wave are rendered independently.</p>
+</div>
+</div>
+<script>
+const c=document.getElementById("bg"),ctx=c.getContext("2d");
+let W,H,f=700;
+const room={N:2,F:12,X:2,Y:3};
+const particles=[...Array(120)].map(()=>({
+ x:(Math.random()*2-1)*room.X,
+ y:(Math.random()*2-1)*room.Y,
+ z:room.N+Math.random()*(room.F-room.N),
+ v:0.01+Math.random()*0.02
+}));
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;f=Math.min(W,H)*0.8;}
+addEventListener("resize",resize);resize();
+function p(x,y,z){
+ return {x:W/2+x*f/z,y:H/2-y*f/z};
+}
+function line(a,b,col,w=1){
+ const A=p(...a),B=p(...b);
+ ctx.strokeStyle=col;ctx.lineWidth=w;
+ ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+}
+function drawGrid(scan){
+ for(let z=room.N;z<=room.F;z+=1){
+   const glow=Math.max(0,1-Math.abs(z-scan));
+   const col=`rgba(${80+175*glow},30,30,${0.18+0.6*glow})`;
+   line([-room.X,-room.Y,z],[room.X,-room.Y,z],col);
+   line([-room.X, room.Y,z],[room.X, room.Y,z],col);
+   line([-room.X,-room.Y,z],[-room.X,room.Y,z],col);
+   line([ room.X,-room.Y,z],[ room.X,room.Y,z],col);
+ }
+ for(let x=-room.X;x<=room.X;x+=0.5){
+   line([x,-room.Y,room.N],[x,-room.Y,room.F],"rgba(180,40,40,.3)");
+   line([x, room.Y,room.N],[x, room.Y,room.F],"rgba(180,40,40,.3)");
+ }
+ for(let y=-room.Y;y<=room.Y;y+=0.5){
+   line([-room.X,y,room.N],[-room.X,y,room.F],"rgba(180,40,40,.3)");
+   line([ room.X,y,room.N],[ room.X,y,room.F],"rgba(180,40,40,.3)");
+ }
+}
+function tick(t){
+ ctx.clearRect(0,0,W,H);
+ const scan=room.N+((t*0.001)%1)*(room.F-room.N);
+ drawGrid(scan);
+ particles.forEach(pt=>{
+   pt.z-=pt.v;
+   if(pt.z<room.N){pt.z=room.F;pt.x=(Math.random()*2-1)*room.X;pt.y=(Math.random()*2-1)*room.Y;}
+   const s=p(pt.x,pt.y,pt.z);
+   const r=3/pt.z;
+   ctx.fillStyle="rgba(255,120,120,.8)";
+   ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();
+ });
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
